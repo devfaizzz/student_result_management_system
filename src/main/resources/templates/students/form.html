@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' — Student Result Manager'">Student Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <h1 th:text="${pageTitle}">Student Form</h1>
+                <p class="subtitle" th:text="${student.id == null} ? 'Fill in the details to register a new student' : 'Update the student information below'"></p>
+            </div>
+
+            <form th:action="@{/students/save}" th:object="${student}" method="post" class="student-form">
+
+                <!-- Hidden field for ID (used during update) -->
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-grid">
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label for="name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="name" th:field="*{name}" placeholder="e.g. Rahul Sharma"
+                               th:classappend="${#fields.hasErrors('name')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <!-- Roll Number -->
+                    <div class="form-group">
+                        <label for="rollNumber">Roll Number <span class="required">*</span></label>
+                        <input type="text" id="rollNumber" th:field="*{rollNumber}" placeholder="e.g. CS2024001"
+                               th:classappend="${#fields.hasErrors('rollNumber')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('rollNumber')}" th:errors="*{rollNumber}"></span>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" th:field="*{email}" placeholder="e.g. rahul@example.com"
+                               th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+
+                    <!-- Department -->
+                    <div class="form-group">
+                        <label for="department">Department <span class="required">*</span></label>
+                        <select id="department" th:field="*{department}"
+                                th:classappend="${#fields.hasErrors('department')} ? 'input-error' : ''">
+                            <option value="">-- Select Department --</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="Electrical">Electrical</option>
+                        </select>
+                        <span class="error-text" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></span>
+                    </div>
+
+                    <!-- Semester -->
+                    <div class="form-group">
+                        <label for="semester">Semester <span class="required">*</span></label>
+                        <select id="semester" th:field="*{semester}"
+                                th:classappend="${#fields.hasErrors('semester')} ? 'input-error' : ''">
+                            <option value="">-- Select Semester --</option>
+                            <option th:each="sem : ${#numbers.sequence(1, 8)}" th:value="${sem}" th:text="'Semester ' + ${sem}"></option>
+                        </select>
+                        <span class="error-text" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}"></span>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${student.id == null} ? '➕ Add Student' : '💾 Update Student'"></span>
+                    </button>
+                    <a th:href="@{/students}" class="btn btn-secondary">← Back to List</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

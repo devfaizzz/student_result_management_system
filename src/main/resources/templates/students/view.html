@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Student: ' + ${student.name} + ' — Student Result Manager'">Student View</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container">
+        <!-- Flash Messages -->
+        <div th:replace="~{fragments/layout :: messages}"></div>
+
+        <!-- Student Info Card -->
+        <div class="student-detail-card">
+            <div class="detail-header">
+                <div>
+                    <h1>👤 <span th:text="${student.name}"></span></h1>
+                    <p class="subtitle">Student Profile &amp; Results</p>
+                </div>
+                <div class="detail-actions">
+                    <a th:href="@{/students/edit/{id}(id=${student.id})}" class="btn btn-edit">✏️ Edit Student</a>
+                    <a th:href="@{/students}" class="btn btn-secondary">← Back</a>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Roll Number</span>
+                    <span class="info-value" th:text="${student.rollNumber}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value" th:text="${student.email}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Department</span>
+                    <span class="info-value" th:text="${student.department}"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Semester</span>
+                    <span class="info-value" th:text="'Semester ' + ${student.semester}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <div class="section-header">
+                <h2>📊 Exam Results</h2>
+                <a th:href="@{/results/add/{id}(id=${student.id})}" class="btn btn-primary">➕ Add Result</a>
+            </div>
+
+            <!-- Results Table -->
+            <div class="table-wrapper" th:if="${!#lists.isEmpty(student.results)}">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Subject</th>
+                            <th>Marks Obtained</th>
+                            <th>Total Marks</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="result, iterStat : ${student.results}">
+                            <td th:text="${iterStat.count}"></td>
+                            <td><strong th:text="${result.subjectName}"></strong></td>
+                            <td th:text="${result.marksObtained}"></td>
+                            <td th:text="${result.totalMarks}"></td>
+                            <td>
+                                <span class="percentage" th:text="${#numbers.formatDecimal(result.marksObtained * 100.0 / result.totalMarks, 1, 1)} + '%'"></span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${result.grade == 'A+' || result.grade == 'A'} ? 'badge-success' : (${result.grade == 'F'} ? 'badge-danger' : 'badge-warning')"
+                                      th:text="${result.grade}"></span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${result.status == 'PASS'} ? 'badge-success' : 'badge-danger'"
+                                      th:text="${result.status}"></span>
+                            </td>
+                            <td class="actions-cell">
+                                <a th:href="@{/results/edit/{id}(id=${result.id})}" class="btn btn-sm btn-edit">✏️</a>
+                                <a th:href="@{/results/delete/{id}/{studentId}(id=${result.id}, studentId=${student.id})}"
+                                   class="btn btn-sm btn-delete"
+                                   onclick="return confirm('Delete this result?')">🗑</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Summary -->
+                <div class="results-summary" th:if="${!#lists.isEmpty(student.results)}">
+                    <div class="summary-item">
+                        <span class="summary-label">Total Subjects</span>
+                        <span class="summary-value" th:text="${#lists.size(student.results)}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State for Results -->
+            <div th:if="${#lists.isEmpty(student.results)}" class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>No Results Yet</h3>
+                <p>Add exam results for this student to get started.</p>
+                <a th:href="@{/results/add/{id}(id=${student.id})}" class="btn btn-primary">➕ Add Result</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+
+    <script>
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(el => {
+                el.style.transition = 'opacity 0.5s';
+                el.style.opacity = '0';
+                setTimeout(() => el.style.display = 'none', 500);
+            });
+        }, 4000);
+    </script>
+</body>
+</html>

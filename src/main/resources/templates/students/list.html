@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Students — Student Result Manager</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container">
+        <!-- Flash Messages -->
+        <div th:replace="~{fragments/layout :: messages}"></div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1>📋 All Students</h1>
+                <p class="subtitle" th:text="${#lists.size(students)} + ' students found'"></p>
+            </div>
+            <a th:href="@{/students/new}" class="btn btn-primary">➕ Add New Student</a>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-section">
+            <form th:action="@{/students}" method="get" class="search-form">
+                <input type="text" name="keyword" th:value="${keyword}"
+                       placeholder="Search by name or roll number..." class="search-input">
+                <button type="submit" class="btn btn-search">🔍 Search</button>
+                <a th:if="${keyword}" th:href="@{/students}" class="btn btn-secondary">✖ Clear</a>
+            </form>
+        </div>
+
+        <!-- Students Table -->
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(students)}">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Roll Number</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="student, iterStat : ${students}">
+                        <td th:text="${iterStat.count}"></td>
+                        <td class="name-cell">
+                            <strong th:text="${student.name}"></strong>
+                        </td>
+                        <td>
+                            <span class="badge badge-info" th:text="${student.rollNumber}"></span>
+                        </td>
+                        <td th:text="${student.email}"></td>
+                        <td>
+                            <span class="badge badge-dept" th:text="${student.department}"></span>
+                        </td>
+                        <td>
+                            <span class="badge badge-sem" th:text="'Sem ' + ${student.semester}"></span>
+                        </td>
+                        <td class="actions-cell">
+                            <a th:href="@{/students/view/{id}(id=${student.id})}" class="btn btn-sm btn-view" title="View Results">👁 View</a>
+                            <a th:href="@{/students/edit/{id}(id=${student.id})}" class="btn btn-sm btn-edit" title="Edit">✏️ Edit</a>
+                            <a th:href="@{/students/delete/{id}(id=${student.id})}" class="btn btn-sm btn-delete"
+                               onclick="return confirm('Are you sure you want to delete this student? All results will also be deleted.')"
+                               title="Delete">🗑 Delete</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(students)}" class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No Students Found</h3>
+            <p th:if="${keyword}">No results matching "<span th:text="${keyword}"></span>". Try a different search.</p>
+            <p th:unless="${keyword}">Get started by adding your first student.</p>
+            <a th:href="@{/students/new}" class="btn btn-primary">➕ Add Student</a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+
+    <script>
+        // Auto-hide alerts after 4 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(el => {
+                el.style.transition = 'opacity 0.5s';
+                el.style.opacity = '0';
+                setTimeout(() => el.style.display = 'none', 500);
+            });
+        }, 4000);
+    </script>
+</body>
+</html>

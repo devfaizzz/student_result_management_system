@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- ===== NAVBAR FRAGMENT ===== -->
+<nav th:fragment="navbar" class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-brand">
+            <span class="brand-icon">🎓</span>
+            <span class="brand-text">Student Result Manager</span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/students}" class="nav-link">
+                <span>📋</span> All Students
+            </a>
+            <a th:href="@{/students/new}" class="nav-link nav-link-primary">
+                <span>➕</span> Add Student
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== FOOTER FRAGMENT ===== -->
+<footer th:fragment="footer" class="footer">
+    <div class="footer-container">
+        <p>&copy; 2025 Student Result Management System | Built with Spring Boot &amp; Thymeleaf</p>
+    </div>
+</footer>
+
+<!-- ===== SUCCESS/ERROR MESSAGES FRAGMENT ===== -->
+<div th:fragment="messages" class="messages-container">
+    <div th:if="${successMessage}" class="alert alert-success" id="successAlert">
+        <span class="alert-icon">✅</span>
+        <span th:text="${successMessage}"></span>
+        <button class="alert-close" onclick="this.parentElement.style.display='none'">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error" id="errorAlert">
+        <span class="alert-icon">❌</span>
+        <span th:text="${errorMessage}"></span>
+        <button class="alert-close" onclick="this.parentElement.style.display='none'">&times;</button>
+    </div>
+</div>
+
+</html>

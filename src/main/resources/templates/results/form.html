@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' — Student Result Manager'">Result Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+
+    <main class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <h1 th:text="${pageTitle}">Result Form</h1>
+                <p class="subtitle">
+                    Adding result for: <strong th:text="${student.name}"></strong>
+                    (<span th:text="${student.rollNumber}"></span>)
+                </p>
+            </div>
+
+            <form th:action="@{/results/save/{studentId}(studentId=${student.id})}" th:object="${result}" method="post" class="student-form">
+
+                <!-- Hidden field for ID (used during update) -->
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-grid">
+                    <!-- Subject Name -->
+                    <div class="form-group">
+                        <label for="subjectName">Subject Name <span class="required">*</span></label>
+                        <input type="text" id="subjectName" th:field="*{subjectName}" placeholder="e.g. Data Structures"
+                               th:classappend="${#fields.hasErrors('subjectName')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('subjectName')}" th:errors="*{subjectName}"></span>
+                    </div>
+
+                    <!-- Marks Obtained -->
+                    <div class="form-group">
+                        <label for="marksObtained">Marks Obtained <span class="required">*</span></label>
+                        <input type="number" id="marksObtained" th:field="*{marksObtained}" min="0" max="100"
+                               placeholder="e.g. 85"
+                               th:classappend="${#fields.hasErrors('marksObtained')} ? 'input-error' : ''">
+                        <span class="error-text" th:if="${#fields.hasErrors('marksObtained')}" th:errors="*{marksObtained}"></span>
+                    </div>
+                </div>
+
+                <p class="form-hint">💡 Grade and Pass/Fail status will be calculated automatically based on marks.</p>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${result.id == null} ? '➕ Add Result' : '💾 Update Result'"></span>
+                    </button>
+                    <a th:href="@{/students/view/{id}(id=${student.id})}" class="btn btn-secondary">← Back to Student</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
